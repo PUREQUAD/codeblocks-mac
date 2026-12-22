@@ -382,7 +382,8 @@ static void MacSetupEnvironment()
     // New files in UTF-8 (the macOS system encoding name would be MacRoman,
     // which breaks Romanian letters in strings and comments).
     ConfigManager* editor = Manager::Get()->GetConfigManager("editor");
-    if (editor->Read("/default_encoding", wxEmptyString).IsEmpty())
+    const wxString enc = editor->Read("/default_encoding", wxEmptyString);
+    if (enc.IsEmpty() || enc.IsSameAs(wxLocale::GetSystemEncodingName(), false) || enc.Lower().Contains("mac"))
     {
         editor->Write("/default_encoding", wxString("UTF-8"));
     }

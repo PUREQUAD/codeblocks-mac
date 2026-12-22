@@ -1541,8 +1541,15 @@ void cbEditor::InternalSetEditorStyleBeforeFileOpen(cbStyledTextCtrl* control)
 
     ConfigManager* mgr = Manager::Get()->GetConfigManager(_T("editor"));
 
+#ifdef __WXMAC__
+    // Nagless Learn macOS build: 10 point is very small on a Mac screen;
+    // use 14 point Menlo, the macOS monospaced font.
+    wxFont font(14, wxFONTFAMILY_MODERN, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL);
+    font.SetFaceName("Menlo");
+#else
     // setting the default editor font size to 10 point
     wxFont font(10, wxFONTFAMILY_MODERN, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL);
+#endif
 
     wxString fontstring = mgr->Read(_T("/font"), wxEmptyString);
 
