@@ -22,6 +22,8 @@ Changes made by Nagless Learn (2026-12):
   ~/Library/Developer/codeblocks-nagless and signed there for debugging;
 - debugger windows are docked at the bottom; harmless GDB messages about
   macOS system libraries are hidden from the debugger log;
+- C++ is compiled as C++20 by default (as at the Romanian informatics olympiad);
+  C files stay C;
 - the wxSmith GUI designer plugin is not included.
 
 The complete source code of this version, with these changes, is at

@@ -15,6 +15,7 @@ small set of changes (later commits). All changes are marked "Nagless Learn macO
 | `#include <bits/stdc++.h>` fails with Apple's compiler | `nagless-mac/mac_include/bits/stdc++.h`, put on `CPLUS_INCLUDE_PATH` at start (`src/src/app.cpp`) |
 | "Run" opens Terminal in the home folder, so `date.in` / `date.out` are not found; needs AppleScript permission | `nagless-mac/cb_mac_terminal` opens a `.command` file that first changes to the project folder (`src/sdk/globals.cpp`) |
 | The Clang entry can pick a Homebrew LLVM that has no macOS SDK | `compiler_clang.xml` looks in `/usr` first on macOS |
+| Apple's compiler defaults to C++14; the olympiad (ONI 2026) uses C++20 | Once per profile, `-std=c++20` becomes the global option of the GCC and Clang entries, replacing an older C++ standard (`src/sdk/compiler.cpp`); it is a C++-only flag, so `.c` files stay C |
 | No compiler installed | On start, offers Apple's `xcode-select --install` (`src/src/app.cpp`) |
 
 The wxSmith plugin is left out of the app.

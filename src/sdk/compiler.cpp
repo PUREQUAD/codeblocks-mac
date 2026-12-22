@@ -607,6 +607,41 @@ void Compiler::SaveSettings(const wxString& baseKey)
         cfg->Write(configpath + it->first, it->second);
 }
 
+#ifdef __WXMAC__
+// Nagless Learn macOS build: the informatics olympiad (ONI 2026 regulation, annex 2) compiles
+// C++ as C++20, while Apple's compiler defaults to C++14. Once per compiler settings, make
+// -std=c++20 the global option of the GNU GCC and LLVM Clang entries, replacing an older
+// C++ standard picked before. Later choices are kept. "-std=c++20" is in the C++-only list
+// (options_common_sort.xml), so .c files are still compiled as C, without it.
+// Runs also for a fresh profile, where no settings are stored yet.
+static void MacOlympiadStd(const wxString& id, wxArrayString& options, ConfigManager* cfg, const wxString& key)
+{
+    if (id != wxT("gcc") && id != wxT("clang"))
+        return;
+    const wxString done = key + wxT("/nagless_cxx20");
+    if (cfg->ReadBool(done, false))
+        return;
+    static const wxChar* older[] = {
+        wxT("-std=c++98"), wxT("-std=gnu++98"), wxT("-std=c++03"), wxT("-std=gnu++03"),
+        wxT("-std=c++0x"), wxT("-std=gnu++0x"), wxT("-std=c++11"), wxT("-std=gnu++11"),
+        wxT("-std=c++1y"), wxT("-std=gnu++1y"), wxT("-std=c++14"), wxT("-std=gnu++14"),
+        wxT("-std=c++1z"), wxT("-std=gnu++1z"), wxT("-std=c++17"), wxT("-std=gnu++17") };
+    for (const wxChar* opt : older)
+    {
+        const int at = options.Index(opt);
+        if (at != wxNOT_FOUND)
+            options.RemoveAt(at);
+    }
+    bool hasStd = false;
+    for (const wxString& opt : options)
+        hasStd = hasStd || opt.StartsWith(wxT("-std=c++")) || opt.StartsWith(wxT("-std=gnu++"));
+    if (!hasStd)
+        options.Add(wxT("-std=c++20"));
+    cfg->Write(key + wxT("/compiler_options"), GetStringFromArray(options), false);
+    cfg->Write(done, true);
+}
+#endif
+
 void Compiler::LoadSettings(const wxString& baseKey)
 {
     // before loading any compiler settings, keep the current settings safe
@@ -644,7 +679,13 @@ void Compiler::LoadSettings(const wxString& baseKey)
     {
         tmp.Replace(wxT("-"), wxString()); // try again using previous id format
         if (!cfg->Exists(tmp + _T("/name")))
+        {
+#ifdef __WXMAC__
+            tmp.Printf(_T("%s/%s"), baseKey.c_str(), m_ID.c_str());
+            MacOlympiadStd(m_ID, m_CompilerOptions, cfg, tmp);
+#endif
             return;
+        }
     }
 
     m_Name = cfg->Read(tmp + _T("/name"), m_Name);
@@ -792,6 +833,10 @@ void Compiler::LoadSettings(const wxString& baseKey)
             m_RegExes  = m_Mirror.RegExes;
         }
     }
+
+#ifdef __WXMAC__
+    MacOlympiadStd(m_ID, m_CompilerOptions, cfg, tmp);
+#endif
 }
 
 CompilerLineType Compiler::CheckForWarningsAndErrors(const wxString& line)
