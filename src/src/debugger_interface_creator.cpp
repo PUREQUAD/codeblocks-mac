@@ -22,6 +22,14 @@
 #include "threadsdlg.h"
 #include "watchesdlg.h"
 
+// Nagless Learn macOS build: on macOS floating debugger windows hide behind the
+// main window; dock them at the bottom, next to the logs, like a fixed layout.
+#ifdef __WXMAC__
+    #define DEBUG_WINDOW_SIDE CodeBlocksDockEvent::dsBottom
+#else
+    #define DEBUG_WINDOW_SIDE CodeBlocksDockEvent::dsFloating
+#endif
+
 inline void RemoveDockWindow(wxWindow *window)
 {
     if (window && !Manager::Get()->IsAppShuttingDown())
@@ -52,7 +60,7 @@ cbBacktraceDlg* DebugInterfaceFactory::CreateBacktrace()
     evt.name = _T("CallStackPane");
     evt.title = _("Call stack");
     evt.pWindow = dialog;
-    evt.dockSide = CodeBlocksDockEvent::dsFloating;
+    evt.dockSide = DEBUG_WINDOW_SIDE;
     evt.desiredSize.Set(150, 150);
     evt.floatingSize.Set(450, 150);
     evt.minimumSize.Set(150, 150);
@@ -74,7 +82,7 @@ cbBreakpointsDlg* DebugInterfaceFactory::CreateBreapoints()
     evt.name = _T("BreakpointsPane");
     evt.title = _("Breakpoints");
     evt.pWindow = dialog;
-    evt.dockSide = CodeBlocksDockEvent::dsFloating;
+    evt.dockSide = DEBUG_WINDOW_SIDE;
     evt.desiredSize.Set(350, 250);
     evt.floatingSize.Set(350, 250);
     evt.minimumSize.Set(150, 150);
@@ -96,7 +104,7 @@ cbCPURegistersDlg* DebugInterfaceFactory::CreateCPURegisters()
     evt.name = _T("CPURegistersPane");
     evt.title = _("CPU Registers");
     evt.pWindow = dialog;
-    evt.dockSide = CodeBlocksDockEvent::dsFloating;
+    evt.dockSide = DEBUG_WINDOW_SIDE;
     evt.desiredSize.Set(350, 250);
     evt.floatingSize.Set(350, 250);
     evt.minimumSize.Set(150, 150);
@@ -118,7 +126,7 @@ cbDisassemblyDlg* DebugInterfaceFactory::CreateDisassembly()
     evt.name = _T("DisassemblyPane");
     evt.title = _("Disassembly");
     evt.pWindow = dialog;
-    evt.dockSide = CodeBlocksDockEvent::dsFloating;
+    evt.dockSide = DEBUG_WINDOW_SIDE;
     evt.desiredSize.Set(350, 250);
     evt.floatingSize.Set(350, 250);
     evt.minimumSize.Set(150, 150);
@@ -139,7 +147,7 @@ cbExamineMemoryDlg* DebugInterfaceFactory::CreateMemory()
     evt.name = _T("ExamineMemoryPane");
     evt.title = _("Memory");
     evt.pWindow = dialog;
-    evt.dockSide = CodeBlocksDockEvent::dsFloating;
+    evt.dockSide = DEBUG_WINDOW_SIDE;
     evt.desiredSize.Set(450, 250);
     evt.floatingSize.Set(450, 250);
     evt.minimumSize.Set(350, 150);
@@ -161,7 +169,7 @@ cbThreadsDlg* DebugInterfaceFactory::CreateThreads()
     evt.name = _T("ThreadsPane");
     evt.title = _("Running threads");
     evt.pWindow = dialog;
-    evt.dockSide = CodeBlocksDockEvent::dsFloating;
+    evt.dockSide = DEBUG_WINDOW_SIDE;
     evt.desiredSize.Set(350, 75);
     evt.floatingSize.Set(450, 75);
     evt.minimumSize.Set(250, 75);
@@ -182,7 +190,7 @@ cbWatchesDlg* DebugInterfaceFactory::CreateWatches()
     evt.name = _T("WatchesPane");
     evt.title = _("Watches");
     evt.pWindow = dialog;
-    evt.dockSide = CodeBlocksDockEvent::dsFloating;
+    evt.dockSide = DEBUG_WINDOW_SIDE;
     evt.desiredSize.Set(150, 250);
     evt.floatingSize.Set(150, 250);
     evt.minimumSize.Set(150, 150);

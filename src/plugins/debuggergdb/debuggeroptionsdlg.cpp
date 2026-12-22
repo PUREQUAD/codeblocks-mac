@@ -196,7 +196,8 @@ wxString DebuggerConfiguration::GetDebuggerExecutable(bool expandMacro)
     // programs there, so use the bundled one unless the user chose another
     // debugger that exists outside Homebrew.
     {
-        const wxString bundled = ConfigManager::GetDataFolder() + wxT("/../../debugger/bin/gdb");
+        // Unpacked and signed at start-up into the user's folder (cb_mac_prepare_debugger)
+        const wxString bundled = ConfigManager::GetDataFolder(false) + wxT("/debugger/bin/gdb");
         if (wxFileExists(bundled))
         {
             wxString check(result);

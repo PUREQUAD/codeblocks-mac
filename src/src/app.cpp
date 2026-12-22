@@ -388,6 +388,18 @@ static void MacSetupEnvironment()
         editor->Write("/default_encoding", wxString("UTF-8"));
     }
 
+    // Unpack and locally sign the bundled GDB (see cb_mac_prepare_debugger).
+    const wxString dbgSrc = ConfigManager::GetDataFolder() + "/../../debugger";
+    if (wxFileExists(dbgSrc + "/bin/gdb.gz"))
+    {
+        wxArrayString out, err;
+        const wxString cmd = "\"" + exeDir + "/cb_mac_prepare_debugger\" \"" + dbgSrc + "\" \""
+                           + ConfigManager::GetDataFolder(false) + "/debugger\"";
+        if (wxExecute(cmd, out, err, wxEXEC_SYNC | wxEXEC_NODISABLE) != 0)
+            Manager::Get()->GetLogManager()->LogWarning("Could not prepare the bundled debugger: "
+                                                        + wxJoin(err, ' '));
+    }
+
     ConfigManager* app = Manager::Get()->GetConfigManager("app");
     const wxString term = app->Read("/console_terminal", wxEmptyString);
     if (term.StartsWith("osascript -e 'tell app \"Terminal\"'"))

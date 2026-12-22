@@ -1,0 +1,30 @@
+#!/bin/bash
+# Nagless Learn macOS build of Code::Blocks.
+# Installs the bundled GDB into the user's Code::Blocks folder and signs it there.
+#
+#   cb_mac_prepare_debugger <bundled-debugger-dir> <user-debugger-dir>
+#
+# Why: on Apple silicon GDB may control the program being debugged only when it
+# is signed with the debugger entitlement in a form that Apple's notarization
+# refuses for downloaded apps. So the app carries GDB compressed (bin/gdb.gz),
+# and this script unpacks it and gives it a local (ad-hoc) signature with that
+# entitlement. Nothing is downloaded; it runs again only when the version changes.
+set -eu
+src="$1"
+dst="$2"
+
+[ -f "$src/bin/gdb.gz" ] && [ -f "$src/VERSION" ] || exit 0
+if [ -x "$dst/bin/gdb" ] && cmp -s "$src/VERSION" "$dst/VERSION"; then
+  exit 0
+fi
+
+tmp="$dst.new"
+rm -rf "${tmp:?}"
+mkdir -p "$tmp/bin"
+cp -R "$src/share" "$tmp/"
+/usr/bin/gunzip -c "$src/bin/gdb.gz" > "$tmp/bin/gdb"
+chmod 755 "$tmp/bin/gdb"
+/usr/bin/codesign --force --sign - --entitlements "$src/gdb.entitlements" "$tmp/bin/gdb"
+cp "$src/VERSION" "$tmp/VERSION"
+rm -rf "${dst:?}"
+mv "$tmp" "$dst"
