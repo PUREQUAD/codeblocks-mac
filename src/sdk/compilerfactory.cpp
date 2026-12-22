@@ -284,6 +284,24 @@ void CompilerFactory::LoadSettings()
         }
     }
 
+#ifdef __WXMAC__
+    // Nagless Learn macOS build: the auto-detection dialog lists dozens of compilers
+    // (Fortran, D, embedded) and confuses students. If the default compiler works,
+    // detect the others silently and skip the dialog.
+    if (needAutoDetection)
+    {
+        for (size_t i = 0; i < Compilers.GetCount(); ++i)
+        {
+            Compiler* c = Compilers[i];
+            if (c->GetMasterPath().IsEmpty() && c->GetParentID().IsEmpty())
+                c->AutoDetectInstallationDir();
+        }
+        Compiler* def = GetDefaultCompiler();
+        if (def && def->IsValid())
+            needAutoDetection = false;
+    }
+#endif
+
     // auto-detect missing compilers
     if (needAutoDetection)
     {
