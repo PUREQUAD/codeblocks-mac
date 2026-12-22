@@ -16,6 +16,8 @@ Changes made by Nagless Learn (2026-12):
 - <bits/stdc++.h> is provided for Apple's compiler;
 - the LLVM Clang compiler entry prefers Apple's compiler in /usr/bin;
 - on first start, offers to install Apple's Command Line Tools if missing;
+- includes GDB for Apple silicon (from https://github.com/tbgitoo/binutils-gdb,
+  GPL-3.0, see debugger/licenses), used by default by the debugger;
 - the wxSmith GUI designer plugin is not included.
 
 The complete source code of this version, with these changes, is at

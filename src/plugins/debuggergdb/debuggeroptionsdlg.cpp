@@ -190,6 +190,27 @@ wxString DebuggerConfiguration::GetDebuggerExecutable(bool expandMacro)
     wxString result = m_config.Read(wxT("executable_path"), wxEmptyString);
     if (expandMacro)
         Manager::Get()->GetMacrosManager()->ReplaceEnvVars(result);
+#ifdef __WXMAC__
+    // Nagless Learn macOS build: the app carries a GDB that can debug on Apple
+    // silicon (Contents/Resources/debugger/bin/gdb). Homebrew's GDB cannot run
+    // programs there, so use the bundled one unless the user chose another
+    // debugger that exists outside Homebrew.
+    {
+        const wxString bundled = ConfigManager::GetDataFolder() + wxT("/../../debugger/bin/gdb");
+        if (wxFileExists(bundled))
+        {
+            wxString check(result);
+            Manager::Get()->GetMacrosManager()->ReplaceEnvVars(check);
+            if (check.empty() || !wxFileExists(check)
+                || check.StartsWith(wxT("/opt/homebrew")) || check.StartsWith(wxT("/usr/local")))
+            {
+                wxFileName fn(bundled);
+                fn.Normalize(wxPATH_NORM_DOTS | wxPATH_NORM_ABSOLUTE);
+                return fn.GetFullPath();
+            }
+        }
+    }
+#endif
     return !result.empty() ? result : cbDetectDebuggerExecutable(wxT("gdb"));
 }
 

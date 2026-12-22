@@ -85,6 +85,20 @@ if otool -L "$macos"/codeblocks "$macos"/cb_* "$macos"/*.dylib "$share"/plugins/
   exit 1
 fi
 
+# GDB for Apple silicon (optional): CB_GDB_PREFIX is a "make install-gdb" prefix,
+# built from https://github.com/tbgitoo/binutils-gdb with static GMP/MPFR.
+if [ -n "${CB_GDB_PREFIX:-}" ]; then
+  dbg="$res/debugger"
+  mkdir -p "$dbg/bin" "$dbg/share" "$dbg/licenses"
+  cp "$CB_GDB_PREFIX/bin/gdb" "$dbg/bin/gdb"
+  rsync -rlpt "$CB_GDB_PREFIX/share/gdb" "$dbg/share/"
+  if otool -L "$dbg/bin/gdb" | tail -n +2 | grep -v -E "^\s*/usr/lib/|^\s*/System/"; then
+    echo "error: gdb links libraries outside the system" >&2
+    exit 1
+  fi
+  [ -n "${CB_GDB_SRC:-}" ] && cp "$CB_GDB_SRC/COPYING3" "$dbg/licenses/GDB-COPYING3-GPL3.txt"
+fi
+
 # Licences and the notice about this modified version
 mkdir -p "$res/licenses"
 cp "$src/COPYING" "$res/licenses/Code-Blocks-COPYING-GPL3.txt"
@@ -118,6 +132,10 @@ if [ -n "${CB_SIGN_ID:-}" ]; then
   for f in "$share"/plugins/*.dylib "$macos"/*.dylib "$macos"/cb_console_runner "$macos"/cb_share_config "$macos"/cb_mac_terminal; do
     sign "$f"
   done
+  if [ -f "$res/debugger/bin/gdb" ]; then
+    # The debugger entitlement lets GDB control the program being debugged
+    sign --entitlements "$here/gdb.entitlements" "$res/debugger/bin/gdb"
+  fi
   sign "$app"
   codesign --verify --strict --deep "$app"
 else
