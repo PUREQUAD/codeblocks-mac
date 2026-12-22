@@ -196,8 +196,9 @@ wxString DebuggerConfiguration::GetDebuggerExecutable(bool expandMacro)
     // programs there, so use the bundled one unless the user chose another
     // debugger that exists outside Homebrew.
     {
-        // Unpacked and signed at start-up into the user's folder (cb_mac_prepare_debugger)
-        const wxString bundled = ConfigManager::GetDataFolder(false) + wxT("/debugger/bin/gdb");
+        // Unpacked and signed at start-up (cb_mac_prepare_debugger). The folder has no
+        // spaces on purpose: Code::Blocks does not quote the debugger's path.
+        const wxString bundled = wxGetHomeDir() + wxT("/Library/Developer/codeblocks-nagless/debugger/bin/gdb");
         if (wxFileExists(bundled))
         {
             wxString check(result);

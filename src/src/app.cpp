@@ -394,7 +394,7 @@ static void MacSetupEnvironment()
     {
         wxArrayString out, err;
         const wxString cmd = "\"" + exeDir + "/cb_mac_prepare_debugger\" \"" + dbgSrc + "\" \""
-                           + ConfigManager::GetDataFolder(false) + "/debugger\"";
+                           + wxGetHomeDir() + "/Library/Developer/codeblocks-nagless/debugger\"";
         if (wxExecute(cmd, out, err, wxEXEC_SYNC | wxEXEC_NODISABLE) != 0)
             Manager::Get()->GetLogManager()->LogWarning("Could not prepare the bundled debugger: "
                                                         + wxJoin(err, ' '));
