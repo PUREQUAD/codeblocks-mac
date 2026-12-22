@@ -13,6 +13,8 @@ script="$tmp/run.command"
   printf 'rm -rf %q\n' "$tmp"
   printf 'cd %q || exit 1\n' "$dir"
   printf 'clear\n'
+  # exec: no "Terminated" line from the shell when the debugger stops the program
+  printf 'exec '
   for a in "$@"; do printf '%q ' "$a"; done
   printf '\n'
 } > "$script"

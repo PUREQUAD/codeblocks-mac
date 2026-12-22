@@ -153,6 +153,12 @@ void GDB_driver::Prepare(bool isConsole, int printElements, const RemoteDebuggin
     QueueCommand(new DebuggerCmd(this, "set width 0"));
     // no pagination
     QueueCommand(new DebuggerCmd(this, "set height 0"));
+#ifdef __WXMAC__
+    // Nagless Learn macOS build: the program's Terminal window belongs to another session,
+    // and macOS will not hand it over. GDB still connects the program's input and output to it;
+    // without this it prints a long warning into the child's console at every start.
+    QueueCommand(new DebuggerCmd(this, "set inferior-tty-claim off"));
+#endif
     // allow pending breakpoints
     QueueCommand(new DebuggerCmd(this, "set breakpoint pending on"));
     // show pretty function names in disassembly
