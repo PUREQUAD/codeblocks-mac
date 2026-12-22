@@ -5,15 +5,15 @@
 #   cb_mac_prepare_debugger <bundled-debugger-dir> <user-debugger-dir>
 #
 # Why: on Apple silicon GDB may control the program being debugged only when it
-# is signed with the debugger entitlement in a form that Apple's notarization
-# refuses for downloaded apps. So the app carries GDB compressed (bin/gdb.gz),
-# and this script unpacks it and gives it a local (ad-hoc) signature with that
+# has the debugger entitlement without the hardened runtime, a signature Apple's
+# notarization refuses. So the app carries GDB signed for notarization, and this
+# script copies it and gives the copy a local (ad-hoc) signature with that
 # entitlement. Nothing is downloaded; it runs again only when the version changes.
 set -eu
 src="$1"
 dst="$2"
 
-[ -f "$src/bin/gdb.gz" ] && [ -f "$src/VERSION" ] || exit 0
+[ -f "$src/bin/gdb" ] && [ -f "$src/VERSION" ] || exit 0
 if [ -x "$dst/bin/gdb" ] && cmp -s "$src/VERSION" "$dst/VERSION"; then
   exit 0
 fi
@@ -22,8 +22,11 @@ tmp="$dst.new"
 rm -rf "${tmp:?}"
 mkdir -p "$tmp/bin"
 cp -R "$src/share" "$tmp/"
-/usr/bin/gunzip -c "$src/bin/gdb.gz" > "$tmp/bin/gdb"
+cp "$src/bin/gdb" "$tmp/bin/gdb"
 chmod 755 "$tmp/bin/gdb"
+# A copy made from a downloaded app keeps its quarantine mark; this copy is local.
+/usr/bin/xattr -cr "$tmp"
+/usr/bin/codesign --remove-signature "$tmp/bin/gdb"
 /usr/bin/codesign --force --sign - --entitlements "$src/gdb.entitlements" "$tmp/bin/gdb"
 cp "$src/VERSION" "$tmp/VERSION"
 rm -rf "${dst:?}"

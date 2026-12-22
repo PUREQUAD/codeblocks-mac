@@ -25,10 +25,10 @@ Upstream GDB cannot run programs natively on Apple silicon, so the app carries
 GDB built from https://github.com/tbgitoo/binutils-gdb (Can Acar's aarch64-darwin
 series plus fixes), with static GMP and MPFR. GDB can take control of the program
 only if it has the debugger entitlement together with either no hardened runtime
-or get-task-allow; Apple's notarization refuses both. So `make_app.sh` stores it as
-`Resources/debugger/bin/gdb.gz`, and `nagless-mac/cb_mac_prepare_debugger` unpacks
-it at start-up into `~/Library/Developer/codeblocks-nagless/debugger` (no spaces:
-Code::Blocks does not quote the debugger path) and signs it ad hoc there with
+or get-task-allow; Apple's notarization refuses both. So `make_app.sh` signs
+`Resources/debugger/bin/gdb` for notarization (Developer ID, hardened runtime), and
+`nagless-mac/cb_mac_prepare_debugger` copies it at start-up into `~/Library/Developer/codeblocks-nagless/debugger` (no spaces:
+Code::Blocks does not quote the debugger path) and re-signs the copy ad hoc there with
 `gdb.entitlements`. Set `CB_GDB_PREFIX` (a `make install-gdb` prefix) and
 `CB_GDB_SRC` when running `make_app.sh`.
 

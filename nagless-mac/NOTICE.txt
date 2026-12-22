@@ -18,7 +18,7 @@ Changes made by Nagless Learn (2026-12):
 - on first start, offers to install Apple's Command Line Tools if missing;
 - includes GDB for Apple silicon (from https://github.com/tbgitoo/binutils-gdb,
   GPL-3.0, see debugger/licenses), used by default by the debugger. It is
-  stored compressed and, at first start, unpacked into
+  copied at first start into
   ~/Library/Developer/codeblocks-nagless and signed there for debugging;
 - debugger windows are docked at the bottom; harmless GDB messages about
   macOS system libraries are hidden from the debugger log;

@@ -390,7 +390,7 @@ static void MacSetupEnvironment()
 
     // Unpack and locally sign the bundled GDB (see cb_mac_prepare_debugger).
     const wxString dbgSrc = ConfigManager::GetDataFolder() + "/../../debugger";
-    if (wxFileExists(dbgSrc + "/bin/gdb.gz"))
+    if (wxFileExists(dbgSrc + "/bin/gdb"))
     {
         wxArrayString out, err;
         const wxString cmd = "\"" + exeDir + "/cb_mac_prepare_debugger\" \"" + dbgSrc + "\" \""

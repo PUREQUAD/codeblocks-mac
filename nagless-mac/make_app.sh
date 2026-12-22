@@ -88,18 +88,19 @@ fi
 # GDB for Apple silicon (optional): CB_GDB_PREFIX is a "make install-gdb" prefix,
 # built from https://github.com/tbgitoo/binutils-gdb with static GMP/MPFR.
 if [ -n "${CB_GDB_PREFIX:-}" ]; then
-  # Shipped compressed: Apple's notarization refuses GDB signed the way it must be
-  # to debug on Apple silicon. cb_mac_prepare_debugger unpacks and signs it locally.
+  # Shipped signed for notarization (Developer ID, hardened runtime). Signed like
+  # that, GDB cannot debug on Apple silicon, so cb_mac_prepare_debugger copies it
+  # to the user's folder and re-signs that copy locally (ad hoc, no runtime).
   dbg="$res/debugger"
   mkdir -p "$dbg/bin" "$dbg/share" "$dbg/licenses"
   if otool -L "$CB_GDB_PREFIX/bin/gdb" | tail -n +2 | grep -v -E "^\s*/usr/lib/|^\s*/System/"; then
     echo "error: gdb links libraries outside the system" >&2
     exit 1
   fi
-  gzip -9 -n -c "$CB_GDB_PREFIX/bin/gdb" > "$dbg/bin/gdb.gz"
+  cp "$CB_GDB_PREFIX/bin/gdb" "$dbg/bin/gdb"
   rsync -rlpt "$CB_GDB_PREFIX/share/gdb" "$dbg/share/"
   cp "$here/gdb.entitlements" "$dbg/gdb.entitlements"
-  { "$CB_GDB_PREFIX/bin/gdb" --version | head -1; shasum -a 256 "$dbg/bin/gdb.gz" | cut -d' ' -f1; } > "$dbg/VERSION"
+  { "$CB_GDB_PREFIX/bin/gdb" --version | head -1; shasum -a 256 "$dbg/bin/gdb" | cut -d' ' -f1; } > "$dbg/VERSION"
   [ -n "${CB_GDB_SRC:-}" ] && cp "$CB_GDB_SRC/COPYING3" "$dbg/licenses/GDB-COPYING3-GPL3.txt"
   cp "$here/cb_mac_prepare_debugger" "$macos/"
   chmod 755 "$macos/cb_mac_prepare_debugger"
@@ -139,6 +140,7 @@ if [ -n "${CB_SIGN_ID:-}" ]; then
     sign "$f"
   done
   [ -f "$macos/cb_mac_prepare_debugger" ] && sign "$macos/cb_mac_prepare_debugger"
+  [ -f "$res/debugger/bin/gdb" ] && sign --entitlements "$here/gdb.entitlements" "$res/debugger/bin/gdb"
   sign "$app"
   codesign --verify --strict --deep "$app"
 else
