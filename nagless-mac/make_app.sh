@@ -107,6 +107,9 @@ pb "Delete :LSRequiresCarbon" || true
 pb "Add :LSMinimumSystemVersion string 11.0"
 pb "Add :LSArchitecturePriority array" && pb "Add :LSArchitecturePriority:0 string arm64"
 pb "Add :NSHighResolutionCapable bool true"
+# Code::Blocks' start page and several dialogs are drawn for a light theme:
+# in macOS dark mode the links are dark blue on black. Keep the light theme.
+pb "Add :NSRequiresAquaSystemAppearance bool true"
 
 # Signature. CB_SIGN_ID set: Developer ID with hardened runtime, inside out, for
 # notarization. Otherwise ad-hoc, which is enough to run it on this Mac.
