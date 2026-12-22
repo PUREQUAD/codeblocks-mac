@@ -58,7 +58,9 @@ const wxString DEFAULT_WORKSPACE     = _T("default.workspace");
 const wxString DEFAULT_ARRAY_SEP     = _T(";");
 
 #ifdef __WXMAC__
-const wxString DEFAULT_CONSOLE_TERM  = _T("osascript -e 'tell app \"Terminal\"' -e 'activate' -e 'do script \"$SCRIPT\"' -e 'end tell'");
+// Nagless Learn macOS build: cb_mac_terminal (next to the codeblocks binary) opens the
+// program in Terminal.app from the working directory, so files like "date.in" are found.
+const wxString DEFAULT_CONSOLE_TERM  = _T("cb_mac_terminal");
 const wxString DEFAULT_CONSOLE_SHELL = _T("/bin/zsh -c");
 #else
 const wxString DEFAULT_CONSOLE_TERM  = _T("xterm -T $TITLE -e");

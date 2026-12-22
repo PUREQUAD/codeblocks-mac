@@ -344,6 +344,7 @@ END_EVENT_TABLE()
 
 #include <CoreFoundation/CFBundle.h>
 #include <CoreFoundation/CFURL.h>
+#include <wx/msgdlg.h>
 
 // returns e.g. "/Applications/appname.app/Contents/Resources" if application is bundled,
 // or the directory of the binary, e.g. "/usr/local/bin/appname", if it is *not* bundled.
@@ -355,6 +356,53 @@ static wxString GetResourcesDir()
     CFStringRef cfStrPath = CFURLCopyFileSystemPath(absoluteURL,kCFURLPOSIXPathStyle);
     CFRelease(absoluteURL);
       return wxCFStringRef(cfStrPath).AsString(wxLocale::GetSystemEncoding());
+}
+
+// Nagless Learn macOS build:
+// - puts the folder of the codeblocks binary first on PATH, so cb_mac_terminal is found;
+// - adds share/codeblocks/mac_include to the C++ include path, for <bits/stdc++.h>;
+// - replaces the old AppleScript console terminal setting with cb_mac_terminal.
+static void MacSetupEnvironment()
+{
+    const wxString exeDir = ConfigManager::GetExecutableFolder();
+    wxString path;
+    wxGetEnv("PATH", &path);
+    if (path.IsEmpty())
+        path = "/usr/bin:/bin:/usr/sbin:/sbin";
+    wxSetEnv("PATH", exeDir + ":" + path);
+
+    const wxString inc = ConfigManager::GetDataFolder() + "/mac_include";
+    if (wxDirExists(inc))
+    {
+        wxString cxx;
+        wxGetEnv("CPLUS_INCLUDE_PATH", &cxx);
+        wxSetEnv("CPLUS_INCLUDE_PATH", cxx.IsEmpty() ? inc : cxx + ":" + inc);
+    }
+
+    ConfigManager* app = Manager::Get()->GetConfigManager("app");
+    const wxString term = app->Read("/console_terminal", wxEmptyString);
+    if (term.StartsWith("osascript -e 'tell app \"Terminal\"'"))
+        app->Write("/console_terminal", DEFAULT_CONSOLE_TERM);
+}
+
+// Nagless Learn macOS build: without Apple's Command Line Tools there is no compiler.
+static void MacCheckCommandLineTools(wxWindow* parent)
+{
+    wxArrayString out, err;
+    long rc = wxExecute("/usr/bin/xcode-select -p", out, err, wxEXEC_SYNC | wxEXEC_NODISABLE);
+    if (rc == 0 && !out.IsEmpty() && wxDirExists(out[0]))
+        return;
+
+    const wxString msg = wxString::FromUTF8(
+        "Ca să poți compila și rula programe, Mac-ul are nevoie de compilatorul gratuit de la Apple "
+        "(„Command Line Tools”).\n\n"
+        "Apasă „Instalează”, apoi în fereastra de la Apple apasă din nou „Instalează”. "
+        "Durează câteva minute. Când termină, pornește din nou Code::Blocks.\n\n"
+        "To compile programs, this Mac needs Apple's free Command Line Tools.");
+    wxMessageDialog dlg(parent, msg, "Code::Blocks", wxYES_NO | wxICON_INFORMATION);
+    dlg.SetYesNoLabels(wxString::FromUTF8("Instalează"), wxString::FromUTF8("Mai târziu"));
+    if (dlg.ShowModal() == wxID_YES)
+        wxExecute("/usr/bin/xcode-select --install", wxEXEC_ASYNC);
 }
 #endif
 
@@ -663,6 +711,10 @@ bool CodeBlocksApp::OnInit()
         if (!LoadConfig())
             return false;
 
+#ifdef __WXMAC__
+        MacSetupEnvironment();
+#endif
+
         // set safe-mode appropriately
         PluginManager::SetSafeMode(m_SafeMode);
 
@@ -826,6 +878,11 @@ bool CodeBlocksApp::OnInit()
         frame->Show();
 
         frame->StartupDone();
+
+#ifdef __WXMAC__
+        if (!m_Batch)
+            MacCheckCommandLineTools(frame);
+#endif
 
         frame->ShowTips(); // this func checks if the user wants tips, so no need to check here
 

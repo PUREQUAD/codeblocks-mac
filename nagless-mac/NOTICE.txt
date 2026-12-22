@@ -1,0 +1,22 @@
+Code::Blocks for Mac (Nagless Learn build)
+==========================================
+
+This is a modified version of Code::Blocks 25.03, built natively for Macs
+with Apple silicon by Nagless Learn. It is NOT the official Code::Blocks
+release and is not endorsed by the Code::Blocks team (https://www.codeblocks.org).
+
+Code::Blocks is free software under the GNU General Public License, version 3
+(see Code-Blocks-COPYING-GPL3.txt). Its SDK is under the GNU LGPL, version 3.
+wxWidgets is under the wxWindows Library Licence (see wxWidgets-licence.txt).
+
+Changes made by Nagless Learn (2026-12):
+- built for arm64 (Apple silicon) with wxWidgets 3.2.12 and Apple's compiler;
+- "Run" opens console programs in Terminal from the project folder, so input
+  and output files (for example "date.in") are found; no AppleScript permission;
+- <bits/stdc++.h> is provided for Apple's compiler;
+- the LLVM Clang compiler entry prefers Apple's compiler in /usr/bin;
+- on first start, offers to install Apple's Command Line Tools if missing;
+- the wxSmith GUI designer plugin is not included.
+
+The complete source code of this version, with these changes, is available
+from the same page as this download.

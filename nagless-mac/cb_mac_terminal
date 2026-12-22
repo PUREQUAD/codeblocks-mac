@@ -1,0 +1,20 @@
+#!/bin/bash
+# Nagless Learn macOS build of Code::Blocks.
+# Opens a console program in Terminal.app, started from the current folder
+# (the project's execution folder), so relative files such as "date.in" work.
+# Code::Blocks calls: cb_mac_terminal <cb_console_runner> [VAR=value] <program> [args...]
+# Opening a .command file needs no Automation permission, unlike AppleScript.
+set -u
+dir="$(pwd)"
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/codeblocks-run.XXXXXX")" || exit 1
+script="$tmp/run.command"
+{
+  printf '#!/bin/bash\n'
+  printf 'rm -rf %q\n' "$tmp"
+  printf 'cd %q || exit 1\n' "$dir"
+  printf 'clear\n'
+  for a in "$@"; do printf '%q ' "$a"; done
+  printf '\n'
+} > "$script"
+chmod 700 "$script"
+exec /usr/bin/open -a Terminal "$script"

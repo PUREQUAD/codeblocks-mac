@@ -4,6 +4,11 @@
                      id="clang"
                      weight="52">
     <Path type="master">
+        <!-- Nagless Learn macOS build: prefer Apple's compiler (/usr/bin/clang), which finds the macOS SDK by itself -->
+        <if platform="macosx">
+            <Search path="/usr"
+                    for="C"/>
+        </if>
         <Search envVar="PATH"
                 for="C"/>
         <if platform="windows">
