@@ -92,7 +92,32 @@ cp "$here/NOTICE.txt" "$res/licenses/NOTICE.txt"
 cp "$wxprefix/share/doc/wx-licence.txt" "$res/licenses/wxWidgets-licence.txt" 2>/dev/null \
   || cp "$here/wxWidgets-licence.txt" "$res/licenses/wxWidgets-licence.txt"
 
-# Ad-hoc signature, so Apple Silicon runs the edited binaries.
-# The release build is signed again with the Developer ID, if one is used.
-codesign --force --deep --sign - "$app"
+# Bundle identity of this modified version (not the official org.codeblocks.app)
+plist="$app/Contents/Info.plist"
+pb() { /usr/libexec/PlistBuddy -c "$1" "$plist"; }
+version="${CB_MAC_VERSION:-25.03.1}"
+pb "Set :CFBundleIdentifier com.purequad.codeblocks-mac"
+pb "Set :CFBundleName Code::Blocks"
+pb "Set :CFBundleShortVersionString $version"
+pb "Set :CFBundleVersion $version"
+pb "Set :CFBundleGetInfoString Code::Blocks 25.03 for Mac, Nagless Learn build $version"
+pb "Set :CFBundleLongVersionString Code::Blocks 25.03 (SVN 13644), Nagless Learn build $version for Apple silicon"
+pb "Set :NSHumanReadableCopyright Copyright 2004-2025 The Code::Blocks Team. Modified Mac build by Nagless Learn, GPL-3.0."
+pb "Delete :LSRequiresCarbon" || true
+pb "Add :LSMinimumSystemVersion string 11.0"
+pb "Add :LSArchitecturePriority array" && pb "Add :LSArchitecturePriority:0 string arm64"
+pb "Add :NSHighResolutionCapable bool true"
+
+# Signature. CB_SIGN_ID set: Developer ID with hardened runtime, inside out, for
+# notarization. Otherwise ad-hoc, which is enough to run it on this Mac.
+if [ -n "${CB_SIGN_ID:-}" ]; then
+  sign() { codesign --force --timestamp --options runtime --sign "$CB_SIGN_ID" "$@"; }
+  for f in "$share"/plugins/*.dylib "$macos"/*.dylib "$macos"/cb_console_runner "$macos"/cb_share_config "$macos"/cb_mac_terminal; do
+    sign "$f"
+  done
+  sign "$app"
+  codesign --verify --strict --deep "$app"
+else
+  codesign --force --deep --sign - "$app"
+fi
 echo "made $app"
