@@ -18,5 +18,5 @@ Changes made by Nagless Learn (2026-12):
 - on first start, offers to install Apple's Command Line Tools if missing;
 - the wxSmith GUI designer plugin is not included.
 
-The complete source code of this version, with these changes, is available
-from the same page as this download.
+The complete source code of this version, with these changes, is at
+https://github.com/PUREQUAD/codeblocks-mac and on the page of this download.
