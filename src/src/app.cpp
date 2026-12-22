@@ -379,6 +379,14 @@ static void MacSetupEnvironment()
         wxSetEnv("CPLUS_INCLUDE_PATH", cxx.IsEmpty() ? inc : cxx + ":" + inc);
     }
 
+    // New files in UTF-8 (the macOS system encoding name would be MacRoman,
+    // which breaks Romanian letters in strings and comments).
+    ConfigManager* editor = Manager::Get()->GetConfigManager("editor");
+    if (editor->Read("/default_encoding", wxEmptyString).IsEmpty())
+    {
+        editor->Write("/default_encoding", wxString("UTF-8"));
+    }
+
     ConfigManager* app = Manager::Get()->GetConfigManager("app");
     const wxString term = app->Read("/console_terminal", wxEmptyString);
     if (term.StartsWith("osascript -e 'tell app \"Terminal\"'"))
@@ -881,7 +889,12 @@ bool CodeBlocksApp::OnInit()
 
 #ifdef __WXMAC__
         if (!m_Batch)
+        {
+            // Students look for their files: always start on the "Projects" tab
+            // (the "Symbols" tab added by code completion could be left selected).
+            Manager::Get()->GetProjectManager()->GetUI().GetNotebook()->SetSelection(0);
             MacCheckCommandLineTools(frame);
+        }
 #endif
 
         frame->ShowTips(); // this func checks if the user wants tips, so no need to check here

@@ -227,6 +227,31 @@ bool Compiler::IsValid()
                 break;
         }
     }
+#ifdef __WXMAC__
+    // Nagless Learn macOS build: settings from an older install often point at a
+    // compiler that is gone (for example a Homebrew GCC removed by an upgrade).
+    // For the GNU GCC and LLVM Clang entries, fall back to Apple's compiler in /usr/bin.
+    if (!m_Valid && (m_ID == "gcc" || m_ID == "clang"))
+    {
+        const bool isClang = (m_ID == "clang");
+        const wxString cc  = isClang ? "clang"   : "gcc";
+        const wxString cxx = isClang ? "clang++" : "g++";
+        if (wxFileExists("/usr/bin/" + cc) && wxFileExists("/usr/bin/" + cxx))
+        {
+            Manager::Get()->GetLogManager()->Log(wxString::Format(
+                "Compiler '%s': '%s' not found, using Apple's compiler in /usr/bin instead.",
+                m_Name, tmp));
+            m_MasterPath = "/usr";
+            m_ExtraPaths.Clear();
+            m_Programs.C   = cc;
+            m_Programs.CPP = cxx;
+            m_Programs.LD  = cxx;
+            m_Programs.LIB = "ar";
+            m_Programs.MAKE = "make";
+            m_Valid = true;
+        }
+    }
+#endif
     return m_Valid;
 }
 
