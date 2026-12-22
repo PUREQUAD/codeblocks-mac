@@ -17,8 +17,20 @@ small set of changes (later commits). All changes are marked "Nagless Learn macO
 | The Clang entry can pick a Homebrew LLVM that has no macOS SDK | `compiler_clang.xml` looks in `/usr` first on macOS |
 | No compiler installed | On start, offers Apple's `xcode-select --install` (`src/src/app.cpp`) |
 
-The wxSmith plugin is left out of the app. The debugger is not working yet:
-upstream GDB cannot run programs natively on Apple silicon.
+The wxSmith plugin is left out of the app.
+
+## Debugger
+
+Upstream GDB cannot run programs natively on Apple silicon, so the app carries
+GDB built from https://github.com/tbgitoo/binutils-gdb (Can Acar's aarch64-darwin
+series plus fixes), with static GMP and MPFR. GDB can take control of the program
+only if it has the debugger entitlement together with either no hardened runtime
+or get-task-allow; Apple's notarization refuses both. So `make_app.sh` stores it as
+`Resources/debugger/bin/gdb.gz`, and `nagless-mac/cb_mac_prepare_debugger` unpacks
+it at start-up into `~/Library/Developer/codeblocks-nagless/debugger` (no spaces:
+Code::Blocks does not quote the debugger path) and signs it ad hoc there with
+`gdb.entitlements`. Set `CB_GDB_PREFIX` (a `make install-gdb` prefix) and
+`CB_GDB_SRC` when running `make_app.sh`.
 
 ## Build
 

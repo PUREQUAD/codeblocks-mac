@@ -17,7 +17,11 @@ Changes made by Nagless Learn (2026-12):
 - the LLVM Clang compiler entry prefers Apple's compiler in /usr/bin;
 - on first start, offers to install Apple's Command Line Tools if missing;
 - includes GDB for Apple silicon (from https://github.com/tbgitoo/binutils-gdb,
-  GPL-3.0, see debugger/licenses), used by default by the debugger;
+  GPL-3.0, see debugger/licenses), used by default by the debugger. It is
+  stored compressed and, at first start, unpacked into
+  ~/Library/Developer/codeblocks-nagless and signed there for debugging;
+- debugger windows are docked at the bottom; harmless GDB messages about
+  macOS system libraries are hidden from the debugger log;
 - the wxSmith GUI designer plugin is not included.
 
 The complete source code of this version, with these changes, is at

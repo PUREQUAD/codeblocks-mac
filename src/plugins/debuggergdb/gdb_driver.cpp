@@ -807,6 +807,17 @@ void GDB_driver::ParseOutput(const wxString& output)
             }
         }
 
+#ifdef __WXMAC__
+        // Nagless Learn macOS build: GDB on Apple silicon cannot read every library in
+        // macOS's shared cache and says so for each one. Harmless for the user's own
+        // program, but dozens of such lines hide the useful ones, so skip them.
+        else if (   lines[i].StartsWith(_T("Error while mapping shared library sections"))
+                 || lines[i].StartsWith(_T("Error while reading shared library symbols for /usr/lib/"))
+                 || lines[i].StartsWith(_T("Error while reading shared library symbols for /System/")) )
+        {
+        }
+#endif
+
         // general errors
         // we don't deal with them, just relay them back to the user
         else if (   lines[i].StartsWith(_T("Error "))
