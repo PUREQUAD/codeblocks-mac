@@ -2045,6 +2045,15 @@ bool MainFrame::DoCheckCurrentLayoutForChanges(bool canCancel)
         }
     }
 
+#ifdef __WXMAC__
+    // Nagless Learn macOS build: never ask "The perspective has changed. Do you want to save it?"
+    // (it shows when debugging starts and stops); keep the last arrangement silently.
+    if (layoutChanged)
+    {
+        SaveViewLayout(m_LastLayoutName, lastlayout, lastmessagepanelayout, false);
+        return true;
+    }
+#endif
     if (layoutChanged)
     {
         AnnoyingDialog dlg(_("Layout changed"),

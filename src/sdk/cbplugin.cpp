@@ -563,8 +563,26 @@ void cbDebuggerPlugin::SetupLog(int normalIndex)
     m_LogPageIndex = normalIndex;
 }
 
+#ifdef __WXMAC__
+// Nagless Learn macOS build: students need the variables while stepping, so the Watches
+// window is shown every time debugging starts, whatever the saved layout says.
+static void ShowWatchesWindow()
+{
+    cbWatchesDlg *watches = Manager::Get()->GetDebuggerManager()->GetWatchesDialog();
+    if (watches && watches->GetWindow())
+    {
+        CodeBlocksDockEvent evt(cbEVT_SHOW_DOCK_WINDOW);
+        evt.pWindow = watches->GetWindow();
+        Manager::Get()->ProcessEvent(evt);
+    }
+}
+#endif
+
 void cbDebuggerPlugin::SwitchToDebuggingLayout()
 {
+#ifdef __WXMAC__
+    struct ShowWatchesAtEnd { ~ShowWatchesAtEnd() { ShowWatchesWindow(); } } showWatches;
+#endif
     CodeBlocksLayoutEvent queryEvent(cbEVT_QUERY_VIEW_LAYOUT);
 
     const cbDebuggerConfiguration &config = GetActiveConfig();
