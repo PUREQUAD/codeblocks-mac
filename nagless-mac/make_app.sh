@@ -34,7 +34,7 @@ cp "$here/cb_mac_terminal" "$macos/"
 chmod 755 "$macos/cb_mac_terminal"
 
 # wxWidgets libraries (real files, named as the binaries reference them)
-for lib in "$wxprefix"/lib/libwx_*-3.2.0.dylib; do
+for lib in "$wxprefix"/lib/libwx_*-3.2.dylib; do
   cp -L "$lib" "$macos/$(basename "$lib")"
 done
 
@@ -62,7 +62,9 @@ fix_refs() {
       */libcodeblocks.0.dylib)
         install_name_tool -change "$dep" "@executable_path/libcodeblocks.0.dylib" "$f" ;;
       "$wxprefix"/lib/libwx_*)
-        install_name_tool -change "$dep" "@executable_path/$(basename "$dep")" "$f" ;;
+        # wx libraries refer to each other by their full version (-3.2.0.4.3);
+        # the bundle keeps one copy of each, named -3.2.dylib
+        install_name_tool -change "$dep" "@executable_path/$(basename "$dep" | sed 's/-3\.2[.0-9]*\.dylib$/-3.2.dylib/')" "$f" ;;
     esac
   done
 }
